@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Gerenciador de Tarefas</title>
+    
+    <!-- CSS (Estilo e Design) integrado aqui -->
+    <style>
+        :root {
+            --bg-color: #121214;
+            --card-color: #202024;
+            --text-color: #e1e1e6;
+            --primary-color: #8257e5;
+            --primary-hover: #9466ff;
+            --danger-color: #f75a68;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-color);
+            width: 100%;
+            max-width: 450px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            flex: 1;
+            background-color: var(--bg-color);
+            border: 2px solid #323238;
+            padding: 12px;
+            border-radius: 6px;
+            color: var(--text-color);
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            padding: 0 20px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        li {
+            background-color: var(--bg-color);
+            padding: 14px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #29292e;
+            animation: fadeIn 0.3s ease;
+        }
+
+        li.completed span {
+            text-decoration: line-through;
+            color: #7c7c8a;
+        }
+
+        li span {
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .delete-btn {
+            background: none;
+            color: var(--danger-color);
+            border: none;
+            padding: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .delete-btn:hover {
+            text-decoration: underline;
+            background: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HTML (Estrutura da página) -->
+    <div class="container">
+        <h1>Minhas Tarefas</h1>
+        
+        <form id="todo-form">
+            <input type="text" id="todo-input" placeholder="Digite uma nova tarefa..." required maxlength="40">
+            <button type="submit">Adicionar</button>
+        </form>
+
+        <ul id="todo-list">
+            <!-- As tarefas vão aparecer aqui -->
+        </ul>
+    </div>
+
+    <!-- JavaScript (Lógica de funcionamento) integrado aqui -->
+    <script>
+        const form = document.getElementById('todo-form');
+        const input = document.getElementById('todo-input');
+        const list = document.getElementById('todo-list');
+
+        // Carrega as tarefas salvas no navegador
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        function renderTasks() {
+            list.innerHTML = '';
+            
+            tasks.forEach((task, index) => {
+                const li = document.createElement('li');
+                if (task.completed) li.classList.add('completed');
+
+                li.innerHTML = `
+                    <span onclick="toggleTask(${index})">${task.text}</span>
+                    <button class="delete-btn" onclick="deleteTask(${index})">Excluir</button>
+                `;
+                
+                list.appendChild(li);
+            });
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const taskText = input.value.trim();
+            
+            if (taskText) {
+                tasks.push({ text: taskText, completed: false });
+                input.value = '';
+                saveTasks();
+                renderTasks();
+            }
+        });
+
+        window.toggleTask = (index) => {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            renderTasks();
+        };
+
+        window.deleteTask = (index) => {
+            tasks.splice(index, 1);
+            saveTasks();
+            renderTasks();
+        };
+
+        // Inicia a lista na tela
+        renderTasks();
+    </script>
+</body>
